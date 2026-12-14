@@ -89,8 +89,14 @@ describe("чтение товаров: GET /api/products", () => {
   let product;
 
   beforeAll(async () => {
-    product = await createProduct(category.id, { name: "ITEST Searchable Gadget", price: 5000 });
-    await createProduct(category.id, { name: "ITEST Other Thing", price: 90000 });
+    product = await createProduct(category.id, {
+      name: "ITEST Searchable Gadget",
+      price: 5000,
+    });
+    await createProduct(category.id, {
+      name: "ITEST Other Thing",
+      price: 90000,
+    });
   });
 
   test("200: список с пагинацией", async () => {
@@ -168,7 +174,11 @@ describe("изменение и удаление товара", () => {
       .send({ price: 777, inStock: false });
 
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ price: 777, inStock: false, name: product.name });
+    expect(response.body).toMatchObject({
+      price: 777,
+      inStock: false,
+      name: product.name,
+    });
   });
 
   test("400: пустой PATCH и неизвестное поле", async () => {
@@ -195,8 +205,12 @@ describe("изменение и удаление товара", () => {
   });
 
   test("200: DELETE удаляет товар, повторный DELETE даёт 404", async () => {
-    const first = await api().delete(`/api/products/${product.id}`).set(bearer(admin.token));
-    const second = await api().delete(`/api/products/${product.id}`).set(bearer(admin.token));
+    const first = await api()
+      .delete(`/api/products/${product.id}`)
+      .set(bearer(admin.token));
+    const second = await api()
+      .delete(`/api/products/${product.id}`)
+      .set(bearer(admin.token));
 
     expect(first.status).toBe(200);
     expect(second.status).toBe(404);
@@ -223,7 +237,10 @@ describe("изображения: POST /api/products/:id/image", () => {
     const response = await api()
       .post(`/api/products/${product.id}/image`)
       .set(bearer(admin.token))
-      .attach("image", Buffer.from("hello"), { filename: "a.txt", contentType: "text/plain" });
+      .attach("image", Buffer.from("hello"), {
+        filename: "a.txt",
+        contentType: "text/plain",
+      });
 
     expect(response.status).toBe(400);
   });
@@ -232,7 +249,10 @@ describe("изображения: POST /api/products/:id/image", () => {
     const response = await api()
       .post(`/api/products/${product.id}/image`)
       .set(bearer(admin.token))
-      .attach("image", Buffer.from("<?php echo 1; ?>"), { filename: "evil.png", contentType: "image/png" });
+      .attach("image", Buffer.from("<?php echo 1; ?>"), {
+        filename: "evil.png",
+        contentType: "image/png",
+      });
 
     expect(response.status).toBe(400);
   });
@@ -257,10 +277,15 @@ describe("изображения: POST /api/products/:id/image", () => {
     const upload = await api()
       .post(`/api/products/${product.id}/image`)
       .set(bearer(admin.token))
-      .attach("image", PNG, { filename: "../../etc/passwd.png", contentType: "image/png" });
+      .attach("image", PNG, {
+        filename: "../../etc/passwd.png",
+        contentType: "image/png",
+      });
 
     expect(upload.status).toBe(200);
-    expect(upload.body.product.imageUrl).toContain(`/api/products/${product.id}/image`);
+    expect(upload.body.product.imageUrl).toContain(
+      `/api/products/${product.id}/image`,
+    );
     expect(JSON.stringify(upload.body)).not.toContain("passwd");
 
     const image = await api().get(`/api/products/${product.id}/image`);

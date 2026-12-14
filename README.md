@@ -75,7 +75,7 @@ src/
 prisma/             schema.prisma, миграции, seed.js
 frontend/           клиентское приложение (HTML/CSS/JavaScript, ES-модули)
 tests/              unit/ (Jest) и integration/ (Jest + Supertest)
-deploy/             systemd, Nginx, скрипты обновления и smoke-теста
+deploy/             smoke-тест
 docs/               ER-диаграмма, схема развёртывания, инструкция по деплою
 .github/workflows/  CI
 ```
@@ -162,9 +162,6 @@ npm run test:integration # интеграционные (Jest + Supertest), ну
 Подробная инструкция, схема и контрольный список обновления: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 - **Render:** [`render.yaml`](render.yaml) описывает сервис и PostgreSQL, миграции применяются на этапе сборки.
-- **Ubuntu Server:** [`deploy/shop-api.service`](deploy/shop-api.service) (systemd), [`deploy/nginx-shop-api.conf`](deploy/nginx-shop-api.conf) (Nginx), [`deploy/update.sh`](deploy/update.sh) (обновление с откатом), [`deploy/smoke-test.sh`](deploy/smoke-test.sh) (проверка API).
-
-![Схема развёртывания](docs/deployment-scheme.png)
 
 ## Полезные команды
 
