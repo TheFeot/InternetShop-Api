@@ -1,0 +1,47 @@
+erDiagram
+    categories ||--o{ products : "содержит"
+    users ||--o{ orders : "оформляет"
+    users ||--o| user_profiles : "имеет"
+    orders ||--|{ order_items : "состоит из"
+    products ||--o{ order_items : "входит в"
+
+    categories {
+        int id PK
+        varchar100 name UK
+        text slug UK
+    }
+    products {
+        int id PK
+        varchar150 name
+        int price
+        text description
+        int category_id FK
+        boolean in_stock
+        text image_name
+        text image_mime
+        int image_size
+    }
+    users {
+        int id PK
+        text name
+        text email UK
+        text password_hash
+        text role "user или admin"
+    }
+    user_profiles {
+        int user_id PK, FK
+        varchar30 phone
+        varchar250 address
+    }
+    orders {
+        int id PK
+        int user_id FK
+        varchar30 status
+        timestamptz created_at
+    }
+    order_items {
+        int order_id PK, FK
+        int product_id PK, FK
+        int quantity
+        int price "цена на момент заказа"
+    }

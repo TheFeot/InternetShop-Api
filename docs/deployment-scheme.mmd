@@ -1,0 +1,28 @@
+flowchart LR
+    subgraph Internet
+        U[Браузер / REST-клиент]
+    end
+
+    subgraph VPS["Linux-сервер (Ubuntu)"]
+        FW["UFW: открыты 22, 80, 443"]
+        N["Nginx :80/:443\nreverse proxy, TLS, лимит тела 6 МБ"]
+        subgraph SD["systemd: shop-api.service"]
+            A["Node.js + Express\n127.0.0.1:3000\nAPI + статический клиент"]
+        end
+        ENV[("/etc/shop-api.env\nсекреты, chmod 600")]
+        ST[("storage/product-images\nзагруженные фото")]
+        PG[("PostgreSQL :5432\nтолько localhost")]
+    end
+
+    U -- "HTTPS" --> FW --> N
+    N -- "proxy_pass\nX-Forwarded-For" --> A
+    ENV -. "EnvironmentFile" .-> A
+    A -- "Prisma / pg" --> PG
+    A -- "чтение и запись файлов" --> ST
+
+    subgraph GH["GitHub"]
+        R[Репозиторий]
+        CI["GitHub Actions\nnpm ci, prisma generate,\nmigrate deploy, npm test"]
+    end
+    R --> CI
+    R -- "git pull + deploy/update.sh" --> A

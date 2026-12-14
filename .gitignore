@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+coverage/
+
+# Загруженные изображения товаров (папка хранится в git через .gitkeep)
+storage/product-images/*
+!storage/product-images/.gitkeep
+
+# Служебные файлы редакторов и ИИ-ассистентов
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+storage/test-uploads/

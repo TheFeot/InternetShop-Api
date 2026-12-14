@@ -1,0 +1,28 @@
+[Unit]
+Description=Internet Shop API (Node.js)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=shop
+Group=shop
+WorkingDirectory=/opt/shop-api
+# Все секреты лежат в этом файле (chmod 600, владелец shop), а не в репозитории
+EnvironmentFile=/etc/shop-api.env
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=5
+# Корректная остановка по SIGTERM (server.js закрывает соединения)
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+# Ограничения безопасности процесса
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/shop-api/storage
+
+[Install]
+WantedBy=multi-user.target

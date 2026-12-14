@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model categories {
+  id       Int        @id @default(autoincrement())
+  name     String     @unique @db.VarChar(100)
+  slug String? @unique
+  products products[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model products {
+  id         Int           @id @default(autoincrement())
+  name       String        @db.VarChar(150)
+  price      Int
+  description String?
+  categoryId Int           @map("category_id")
+  inStock    Boolean       @default(true) @map("in_stock")
+  imageName String? @map("image_name")
+  imageMime String? @map("image_mime")
+  imageSize Int? @map("image_size")
+  
+  category   categories    @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderItems order_items[]
+}
+
+model users {
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  passwordHash  String         @map("password_hash")
+  role          String         @default("user")
+  orders        orders[]
+  user_profiles user_profiles?  
+}
+
+model orders {
+  id        Int           @id @default(autoincrement())
+  userId    Int           @map("user_id")
+  status    String        @default("new") @db.VarChar(30)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      users         @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  items     order_items[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_items {
+  orderId   Int      @map("order_id")
+  productId Int      @map("product_id")
+  quantity  Int
+  price     Int
+  order     orders   @relation(fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product   products @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([orderId, productId])
+}
+
+model user_profiles {
+  user_id Int     @id
+  phone   String? @db.VarChar(30)
+  address String? @db.VarChar(250)
+  users   users   @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+
